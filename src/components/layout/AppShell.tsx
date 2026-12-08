@@ -9,6 +9,9 @@ import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { useThemeMode } from "@/theme/ThemeRegistry";
 import { SceneViewport } from "@/features/configurator/components/viewport/SceneViewport";
+import { GeometrySelector } from "@/features/configurator/components/GeometrySelector";
+import { ObjectInspector } from "@/features/configurator/components/ObjectInspector";
+import { selectCurrentSceneObject, useConfiguratorStore } from "@/features/configurator/store/useConfiguratorStore";
 
 const sections = ["Geometry", "Dimensions", "Materials", "Transformations"];
 
@@ -19,6 +22,7 @@ function Panel({ title, icon, children }: Readonly<{ title: string; icon: React.
 export function AppShell() {
   const { mode, toggleMode } = useThemeMode();
   const [activeSection, setActiveSection] = useState("Geometry");
+  const sceneObject = useConfiguratorStore(selectCurrentSceneObject);
 
   return <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column", bgcolor: "background.default" }}>
     <AppBar position="static" color="transparent" elevation={0} sx={{ borderBottom: 1, borderColor: "divider" }}>
@@ -37,16 +41,16 @@ export function AppShell() {
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "244px minmax(0, 1fr) 260px" }, flex: 1 }}>
       <Box component="aside" sx={{ p: 2, borderRight: { md: 1 }, borderBottom: { xs: 1, md: 0 }, borderColor: "divider" }}>
         <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 1.5 }}>Configuration</Typography>
-        <Stack spacing={1.5} sx={{ mt: 1.5 }}>{sections.map((section) => <Button key={section} onClick={() => setActiveSection(section)} variant={activeSection === section ? "contained" : "text"} color={activeSection === section ? "primary" : "inherit"} sx={{ justifyContent: "flex-start", py: 1.25 }}>{section}</Button>)}</Stack>
+        <Stack spacing={1.5} sx={{ mt: 1.5 }}>{sections.map((section) => <Button key={section} disabled={section !== "Geometry"} onClick={() => setActiveSection(section)} variant={activeSection === section ? "contained" : "text"} color={activeSection === section ? "primary" : "inherit"} sx={{ justifyContent: "flex-start", py: 1.25 }}>{section}{section !== "Geometry" ? " · Upcoming" : ""}</Button>)}</Stack>
         <Divider sx={{ my: 2 }} />
-        <Typography variant="caption" color="text.secondary">Controls for {activeSection.toLowerCase()} will be added in a future phase.</Typography>
+        {activeSection === "Geometry" ? <GeometrySelector /> : <Typography variant="caption" color="text.secondary">Controls for {activeSection.toLowerCase()} will be added in a future phase.</Typography>}
       </Box>
       <Box component="main" sx={{ p: { xs: 2, md: 3 }, minHeight: 520, display: "grid", background: "radial-gradient(circle at center, rgba(76,157,255,0.08), transparent 50%)" }}>
         <SceneViewport />
       </Box>
       <Box component="aside" sx={{ p: 2, borderLeft: { md: 1 }, borderTop: { xs: 1, md: 0 }, borderColor: "divider" }}>
         <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 1.5 }}>Inspector</Typography>
-        <Stack spacing={1.5} sx={{ mt: 1.5 }}><Panel title="Object properties" icon={<TuneRoundedIcon fontSize="small" color="primary" />}><Typography variant="body2" color="text.secondary">Select an object to inspect its properties.</Typography></Panel><Panel title="Scene information" icon={<InfoOutlinedIcon fontSize="small" color="primary" />}><Stack spacing={1}><Stack direction="row" sx={{ justifyContent: "space-between" }}><Typography variant="caption" color="text.secondary">Objects</Typography><Typography variant="caption">0</Typography></Stack><Stack direction="row" sx={{ justifyContent: "space-between" }}><Typography variant="caption" color="text.secondary">Status</Typography><Typography variant="caption" color="success.main">Ready</Typography></Stack></Stack></Panel><Panel title="Export" icon={<ViewInArRoundedIcon fontSize="small" color="primary" />}><Button fullWidth disabled variant="outlined">Export scene</Button></Panel></Stack>
+        <Stack spacing={1.5} sx={{ mt: 1.5 }}><Panel title="Object properties" icon={<TuneRoundedIcon fontSize="small" color="primary" />}><ObjectInspector /></Panel><Panel title="Scene information" icon={<InfoOutlinedIcon fontSize="small" color="primary" />}><Stack spacing={1}><Stack direction="row" sx={{ justifyContent: "space-between" }}><Typography variant="caption" color="text.secondary">Objects</Typography><Typography variant="caption">1</Typography></Stack><Stack direction="row" sx={{ justifyContent: "space-between" }}><Typography variant="caption" color="text.secondary">Active</Typography><Typography variant="caption">{sceneObject.name}</Typography></Stack><Stack direction="row" sx={{ justifyContent: "space-between" }}><Typography variant="caption" color="text.secondary">Status</Typography><Typography variant="caption" color="success.main">Ready</Typography></Stack></Stack></Panel><Panel title="Export" icon={<ViewInArRoundedIcon fontSize="small" color="primary" />}><Button fullWidth disabled variant="outlined">Export scene</Button></Panel></Stack>
       </Box>
     </Box>
   </Box>;
