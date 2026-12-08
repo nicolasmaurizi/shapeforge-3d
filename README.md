@@ -1,6 +1,6 @@
 # ShapeForge 3D
 
-ShapeForge 3D is a frontend foundation for an interactive browser-based 3D object configurator. This phase establishes the application shell and extensible architecture; the 3D editor is intentionally not implemented yet.
+ShapeForge 3D is an interactive browser-based 3D object configurator. The current foundation includes a professional application shell and an interactive Three.js viewport with camera controls, lighting, a demonstration cube, reference grid, and optional axes.
 
 ## Technology stack
 
@@ -16,8 +16,8 @@ The project separates presentation from future domain behavior. Functional React
 src/
   app/                    Next.js routes, metadata, global styles
   components/layout/      Application shell and layout primitives
-  domain/interfaces/      Serializable scene contracts
-  features/configurator/  Configurator state and future feature modules
+  domain/                 Serializable contracts and camera/scene configuration
+  features/configurator/  Configurator state and viewport modules
   theme/                  MUI theme factory and client registry
 public/assets/             Future textures, models, and icons
 ```
@@ -41,14 +41,17 @@ npm run build          # Production build
 npm run start          # Start production server
 ```
 
+## Current viewport
+
+The viewport renders a 2 × 2 × 2 blue demonstration cube at `(0, 1, 0)` with a perspective camera, orbit rotation, damping, zoom, pan, soft shadows, a ground grid, and toolbar actions for camera reset, grid visibility, and axes visibility. WebGL initialization has a user-friendly fallback.
+
 ## Planned phases
 
-1. Add a client-only React Three Fiber viewport and camera controls.
-2. Add geometry/material strategies and object factories.
-3. Add validated configuration forms and scene selection state.
-4. Add serialization, persistence, and export workflows.
-5. Add tests, accessibility refinements, and performance instrumentation.
+1. Add geometry/material strategies and object factories.
+2. Add validated configuration forms and scene selection state.
+3. Add serialization, persistence, and export workflows.
+4. Add tests, accessibility refinements, and performance instrumentation.
 
 ## Limitations
 
-The current application is a polished shell only. Theme switching is local to the shell and scene data is intentionally empty; no backend, authentication, persistence, or actual 3D objects are included.
+The current application contains one demonstration object only. Configuration controls, object selection, persistence, export, backend services, and authentication are intentionally out of scope for this phase.
