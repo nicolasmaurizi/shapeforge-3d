@@ -18,11 +18,11 @@ export function ObjectInspector() {
       <PropertyRow label="Geometry" value={sceneObject.geometry.name} />
       <PropertyRow label="Object ID" value={sceneObject.id} />
       <Divider />
-      <Typography variant="caption" color="text.secondary">Default parameters</Typography>
+      <Typography variant="caption" color="text.secondary">Current parameters</Typography>
       {parameters.map((parameter) => <Typography key={parameter} variant="caption">{parameter}</Typography>)}
       <Divider />
       <Typography variant="caption" color="text.secondary">Position</Typography>
-      <Typography variant="caption">({sceneObject.position.join(", ")})</Typography>
+      <Typography variant="caption">({sceneObject.position.map((value) => value.toFixed(2)).join(", ")})</Typography>
     </Stack>
   );
 }
