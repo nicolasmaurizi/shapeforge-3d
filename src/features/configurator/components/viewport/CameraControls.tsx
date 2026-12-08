@@ -10,8 +10,8 @@ export interface CameraControllerHandle {
   reset: () => void;
 }
 
-export const CameraControls = forwardRef<CameraControllerHandle, Readonly<{ configuration: CameraConfiguration }>>(
-  function CameraControls({ configuration }, ref) {
+export const CameraControls = forwardRef<CameraControllerHandle, Readonly<{ configuration: CameraConfiguration; enabled?: boolean }>>(
+  function CameraControls({ configuration, enabled = true }, ref) {
     const controlsRef = useRef<OrbitControlsImpl>(null);
     const { camera } = useThree();
 
@@ -27,6 +27,7 @@ export const CameraControls = forwardRef<CameraControllerHandle, Readonly<{ conf
       <OrbitControls
         ref={controlsRef}
         makeDefault
+        enabled={enabled}
         enableDamping
         dampingFactor={0.08}
         minDistance={3}

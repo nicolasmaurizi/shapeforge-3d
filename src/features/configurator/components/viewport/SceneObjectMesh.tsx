@@ -19,9 +19,6 @@ export function SceneObjectMesh({ sceneObject }: Readonly<{ sceneObject: SceneOb
     <mesh
       castShadow
       geometry={geometry}
-      position={sceneObject.position}
-      rotation={sceneObject.rotation}
-      scale={sceneObject.scale}
     >
       {shouldUsePhysicalMaterial(sceneObject.material) ? (
         <meshPhysicalMaterial
