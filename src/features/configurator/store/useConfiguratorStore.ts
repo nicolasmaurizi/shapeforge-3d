@@ -1,8 +1,9 @@
 import { create } from "zustand";
 import type { PaletteMode } from "@mui/material";
 import type { SceneObjectData, SceneObjectId } from "@/domain/interfaces/scene";
-import { createDefaultGeometryConfiguration, GeometryType } from "@/domain/entities/GeometryConfiguration";
+import { createDefaultGeometryConfiguration, GeometryType, type GeometryParameterKey } from "@/domain/entities/GeometryConfiguration";
 import { createDefaultSceneObject, getGroundAlignedY } from "@/domain/entities/SceneObject";
+import { GeometryParameterService, type GeometryParameterUpdateResult } from "@/domain/services/GeometryParameterService";
 
 interface ConfiguratorState {
   themeMode: PaletteMode;
@@ -17,6 +18,8 @@ interface ConfiguratorState {
   setAxesVisible: (visible: boolean) => void;
   changeGeometry: (type: GeometryType) => void;
   resetGeometry: () => void;
+  updateGeometryParameter: (key: GeometryParameterKey, value: number) => GeometryParameterUpdateResult;
+  resetGeometryParameters: () => void;
 }
 
 export const useConfiguratorStore = create<ConfiguratorState>((set) => ({
@@ -47,6 +50,23 @@ export const useConfiguratorStore = create<ConfiguratorState>((set) => ({
     const sceneObject = createDefaultSceneObject();
     const currentObject = state.sceneObjects[0] ?? sceneObject;
     return { activeGeometryType: GeometryType.Box, sceneObjects: [{ ...sceneObject, id: currentObject.id, geometry: { ...sceneObject.geometry, id: currentObject.id } }] };
+  }),
+  updateGeometryParameter: (key, value) => {
+    let result: GeometryParameterUpdateResult = { success: false, error: "Unable to update geometry parameter." };
+    set((state) => {
+      const currentObject = state.sceneObjects[0] ?? createDefaultSceneObject();
+      result = GeometryParameterService.update(currentObject.geometry, key, value);
+      if (!result.success) return state;
+      return {
+        sceneObjects: [{ ...currentObject, geometry: result.configuration, position: [0, getGroundAlignedY(result.configuration), 0] }],
+      };
+    });
+    return result;
+  },
+  resetGeometryParameters: () => set((state) => {
+    const currentObject = state.sceneObjects[0] ?? createDefaultSceneObject();
+    const geometry = GeometryParameterService.reset(currentObject.geometry);
+    return { sceneObjects: [{ ...currentObject, geometry, position: [0, getGroundAlignedY(geometry), 0] }] };
   }),
 }));
 

@@ -10,6 +10,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { useThemeMode } from "@/theme/ThemeRegistry";
 import { SceneViewport } from "@/features/configurator/components/viewport/SceneViewport";
 import { GeometrySelector } from "@/features/configurator/components/GeometrySelector";
+import { GeometryDimensionsPanel } from "@/features/configurator/components/GeometryDimensionsPanel";
 import { ObjectInspector } from "@/features/configurator/components/ObjectInspector";
 import { selectCurrentSceneObject, useConfiguratorStore } from "@/features/configurator/store/useConfiguratorStore";
 
@@ -41,9 +42,9 @@ export function AppShell() {
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "244px minmax(0, 1fr) 260px" }, flex: 1 }}>
       <Box component="aside" sx={{ p: 2, borderRight: { md: 1 }, borderBottom: { xs: 1, md: 0 }, borderColor: "divider" }}>
         <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 1.5 }}>Configuration</Typography>
-        <Stack spacing={1.5} sx={{ mt: 1.5 }}>{sections.map((section) => <Button key={section} disabled={section !== "Geometry"} onClick={() => setActiveSection(section)} variant={activeSection === section ? "contained" : "text"} color={activeSection === section ? "primary" : "inherit"} sx={{ justifyContent: "flex-start", py: 1.25 }}>{section}{section !== "Geometry" ? " · Upcoming" : ""}</Button>)}</Stack>
+        <Stack spacing={1.5} sx={{ mt: 1.5 }}>{sections.map((section) => { const disabled = section === "Materials" || section === "Transformations"; return <Button key={section} disabled={disabled} onClick={() => setActiveSection(section)} variant={activeSection === section ? "contained" : "text"} color={activeSection === section ? "primary" : "inherit"} sx={{ justifyContent: "flex-start", py: 1.25 }}>{section}{disabled ? " · Upcoming" : ""}</Button>; })}</Stack>
         <Divider sx={{ my: 2 }} />
-        {activeSection === "Geometry" ? <GeometrySelector /> : <Typography variant="caption" color="text.secondary">Controls for {activeSection.toLowerCase()} will be added in a future phase.</Typography>}
+        {activeSection === "Geometry" ? <GeometrySelector /> : activeSection === "Dimensions" ? <GeometryDimensionsPanel /> : <Typography variant="caption" color="text.secondary">Controls for {activeSection.toLowerCase()} will be added in a future phase.</Typography>}
       </Box>
       <Box component="main" sx={{ p: { xs: 2, md: 3 }, minHeight: 520, display: "grid", background: "radial-gradient(circle at center, rgba(76,157,255,0.08), transparent 50%)" }}>
         <SceneViewport />
