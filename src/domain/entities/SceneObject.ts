@@ -1,13 +1,9 @@
 import { createDefaultGeometryConfiguration, DEFAULT_GEOMETRY_ID, GeometryType } from "./GeometryConfiguration";
 import type { GeometryConfiguration } from "./GeometryConfiguration";
+import { createDefaultMaterialConfiguration } from "./MaterialConfiguration";
+import type { MaterialConfiguration } from "./MaterialConfiguration";
 
 export type Vector3Tuple = [number, number, number];
-
-export interface MaterialConfiguration {
-  color: string;
-  metalness: number;
-  roughness: number;
-}
 
 export interface SceneObject {
   id: string;
@@ -39,6 +35,6 @@ export function createDefaultSceneObject(): SceneObject {
     position: [0, getGroundAlignedY(geometry), 0],
     rotation: [0, 0, 0],
     scale: [1, 1, 1],
-    material: { color: "#4c9dff", metalness: 0.15, roughness: 0.45 },
+    material: createDefaultMaterialConfiguration(),
   };
 }
