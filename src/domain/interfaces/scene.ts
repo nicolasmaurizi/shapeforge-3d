@@ -1,3 +1,5 @@
+import type { SceneObject } from "@/domain/entities/SceneObject";
+
 export type SceneObjectId = string;
 
 export interface SerializableTransform {
@@ -6,9 +8,4 @@ export interface SerializableTransform {
   scale: [number, number, number];
 }
 
-export interface SceneObjectData {
-  id: SceneObjectId;
-  name: string;
-  type: string;
-  transform: SerializableTransform;
-}
+export type SceneObjectData = SceneObject;
