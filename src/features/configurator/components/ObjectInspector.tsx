@@ -2,6 +2,7 @@
 
 import { Divider, Stack, Typography } from "@mui/material";
 import { getGeometryParametersSummary } from "@/domain/entities/GeometryConfiguration";
+import { getMaterialPresetLabel } from "@/domain/entities/MaterialConfiguration";
 import { selectCurrentSceneObject, useConfiguratorStore } from "@/features/configurator/store/useConfiguratorStore";
 
 function PropertyRow({ label, value }: Readonly<{ label: string; value: string }>) {
@@ -23,6 +24,16 @@ export function ObjectInspector() {
       <Divider />
       <Typography variant="caption" color="text.secondary">Position</Typography>
       <Typography variant="caption">({sceneObject.position.map((value) => value.toFixed(2)).join(", ")})</Typography>
+      <Divider />
+      <Typography variant="caption" color="text.secondary">Material</Typography>
+      <PropertyRow label="Preset" value={getMaterialPresetLabel(sceneObject.material.preset)} />
+      <PropertyRow label="Color" value={sceneObject.material.color} />
+      <PropertyRow label="Metalness" value={sceneObject.material.metalness.toFixed(2)} />
+      <PropertyRow label="Roughness" value={sceneObject.material.roughness.toFixed(2)} />
+      <PropertyRow label="Opacity" value={sceneObject.material.opacity.toFixed(2)} />
+      {sceneObject.material.transmission > 0 ? <PropertyRow label="Transmission" value={sceneObject.material.transmission.toFixed(2)} /> : null}
+      <PropertyRow label="Texture" value={sceneObject.material.texture} />
+      <PropertyRow label="Wireframe" value={sceneObject.material.wireframe ? "On" : "Off"} />
     </Stack>
   );
 }
