@@ -16,8 +16,9 @@ The project separates presentation from future domain behavior. Functional React
 src/
   app/                    Next.js routes, metadata, global styles
   components/layout/      Application shell and layout primitives
-  domain/                 Serializable contracts, entities, validation services, and factory
-  features/configurator/  Configurator state, dimensions panel, inspector, and viewport
+  domain/                 Serializable contracts, entities, validation services, and factories
+  features/configurator/  Configurator state, dimensions/material panels, inspector, and viewport
+  lib/three/              Client-only procedural texture generation
   theme/                  MUI theme factory and client registry
 public/assets/             Future textures, models, and icons
 ```
@@ -46,13 +47,18 @@ npm run start          # Start production server
 
 The viewport renders one configurable blue object at a time. Box, sphere, cylinder, and cone geometries are created through a typed `GeometryFactory`, aligned to the ground plane, and shown with a perspective camera, orbit rotation, damping, zoom, pan, soft shadows, a ground grid, and toolbar actions for camera reset, grid visibility, and axes visibility. The Dimensions panel uses centralized metadata to drive synchronized sliders and numeric inputs, with domain validation for ranges, integer segments, and geometry-specific parameters. WebGL initialization has a user-friendly fallback.
 
+## Materials and textures
+
+The Materials panel supports Matte, Metallic, Glossy, Glass, and Custom presets, hexadecimal color editing, metalness, roughness, opacity, transmission, wireframe rendering, and texture presets for None, Wood, Metal, and Stone. Material settings are serializable and validated by `MaterialService` before entering Zustand state. Glass uses `MeshPhysicalMaterial` with transmission, IOR, and thickness; other presets use `MeshStandardMaterial`.
+
+Wood, metal, and stone textures are lightweight procedural `CanvasTexture` instances generated locally in `src/lib/three/createProceduralTexture.ts`. No external texture URLs or third-party image assets are used, so there are no external asset licensing obligations. Textures are color-managed as sRGB, repeated, and disposed when replaced.
+
 ## Planned phases
 
-1. Add material configuration forms.
-2. Add object selection and transformation state.
-3. Add serialization, persistence, and export workflows.
-4. Add broader accessibility and performance instrumentation.
+1. Add object selection and transformation state.
+2. Add serialization, persistence, and export workflows.
+3. Add broader accessibility and performance instrumentation.
 
 ## Limitations
 
-The current application supports one scene object with editable geometry dimensions. Material editing, object selection, transformations, persistence, export, backend services, and authentication are intentionally out of scope for this phase.
+The current application supports one scene object with editable geometry dimensions and materials. Object selection, transformations, persistence, export, backend services, and authentication are intentionally out of scope for this phase.
