@@ -32,9 +32,15 @@ export function createDefaultSceneObject(): SceneObject {
     id: DEFAULT_GEOMETRY_ID,
     name: geometry.name,
     geometry,
-    position: [0, getGroundAlignedY(geometry), 0],
+    // Position is a user-controlled offset; world Y adds the geometry support offset at render time.
+    position: [0, 0, 0],
     rotation: [0, 0, 0],
     scale: [1, 1, 1],
     material: createDefaultMaterialConfiguration(),
   };
+}
+
+export function getRenderablePosition(sceneObject: SceneObject): Vector3Tuple {
+  const groundOffset = getGroundAlignedY(sceneObject.geometry) * sceneObject.scale[1];
+  return [sceneObject.position[0], sceneObject.position[1] + groundOffset, sceneObject.position[2]];
 }
