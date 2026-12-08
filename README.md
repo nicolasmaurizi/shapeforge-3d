@@ -1,6 +1,6 @@
 # ShapeForge 3D
 
-ShapeForge 3D is an interactive browser-based 3D object configurator. The current foundation includes a professional application shell, dynamic geometry selection, editable parametric dimensions, and an interactive Three.js viewport.
+ShapeForge 3D is an interactive browser-based 3D object configurator. The current foundation includes a professional application shell, dynamic geometry selection, editable parametric dimensions, material customization, and an interactive Three.js viewport.
 
 ## Technology stack
 
@@ -17,7 +17,7 @@ src/
   app/                    Next.js routes, metadata, global styles
   components/layout/      Application shell and layout primitives
   domain/                 Serializable contracts, entities, validation services, and factories
-  features/configurator/  Configurator state, dimensions/material panels, inspector, and viewport
+  features/configurator/  Configurator state, dimensions/material/transform panels, inspector, and viewport
   lib/three/              Client-only procedural texture generation
   theme/                  MUI theme factory and client registry
 public/assets/             Future textures, models, and icons
@@ -45,7 +45,11 @@ npm run start          # Start production server
 
 ## Current viewport
 
-The viewport renders one configurable blue object at a time. Box, sphere, cylinder, and cone geometries are created through a typed `GeometryFactory`, aligned to the ground plane, and shown with a perspective camera, orbit rotation, damping, zoom, pan, soft shadows, a ground grid, and toolbar actions for camera reset, grid visibility, and axes visibility. The Dimensions panel uses centralized metadata to drive synchronized sliders and numeric inputs, with domain validation for ranges, integer segments, and geometry-specific parameters. WebGL initialization has a user-friendly fallback.
+The viewport renders one configurable blue object at a time. Box, sphere, cylinder, and cone geometries are created through a typed `GeometryFactory`, aligned to the ground plane, and shown with a perspective camera, orbit rotation, damping, zoom, pan, soft shadows, a ground grid, and toolbar actions for camera reset, grid visibility, axes visibility, translate/rotate/scale mode, and local/world space. The Dimensions panel uses centralized metadata to drive synchronized sliders and numeric inputs, with domain validation for ranges, integer segments, and geometry-specific parameters. WebGL initialization has a user-friendly fallback.
+
+## Transformations
+
+The Transformations panel edits position, rotation, and scale numerically and provides a dedicated reset action. Domain rotations are stored in degrees using XYZ order and converted to radians only at the Three.js boundary. Position X/Z values are world offsets; position Y is a user-controlled offset from the object’s supported ground placement. The viewport uses Drei `TransformControls`; OrbitControls are disabled during gizmo dragging and restored when the interaction ends. Translate, rotate, scale, and local/world controls are available in the viewport toolbar.
 
 ## Materials and textures
 
@@ -55,10 +59,10 @@ Wood, metal, and stone textures are lightweight procedural `CanvasTexture` insta
 
 ## Planned phases
 
-1. Add object selection and transformation state.
+1. Add object selection and multi-object scene state.
 2. Add serialization, persistence, and export workflows.
 3. Add broader accessibility and performance instrumentation.
 
 ## Limitations
 
-The current application supports one scene object with editable geometry dimensions and materials. Object selection, transformations, persistence, export, backend services, and authentication are intentionally out of scope for this phase.
+The current application supports one scene object with editable geometry, materials, and transformations. Multi-object selection, persistence, export, backend services, and authentication are intentionally out of scope for this phase. Gizmo changes are committed to Zustand on drag completion rather than on every pointer-move event.
