@@ -8,6 +8,7 @@ import ViewInArRoundedIcon from "@mui/icons-material/ViewInArRounded";
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { useThemeMode } from "@/theme/ThemeRegistry";
+import { SceneViewport } from "@/features/configurator/components/viewport/SceneViewport";
 
 const sections = ["Geometry", "Dimensions", "Materials", "Transformations"];
 
@@ -40,8 +41,8 @@ export function AppShell() {
         <Divider sx={{ my: 2 }} />
         <Typography variant="caption" color="text.secondary">Controls for {activeSection.toLowerCase()} will be added in a future phase.</Typography>
       </Box>
-      <Box component="main" sx={{ p: { xs: 2, md: 3 }, minHeight: 520, display: "grid", placeItems: "center", background: "radial-gradient(circle at center, rgba(76,157,255,0.08), transparent 50%)" }}>
-        <Stack spacing={2} sx={{ maxWidth: 460, alignItems: "center", textAlign: "center" }}><Box sx={{ width: 76, height: 76, display: "grid", placeItems: "center", border: 1, borderColor: "primary.main", borderRadius: "50%", color: "primary.main" }}><ViewInArRoundedIcon sx={{ fontSize: 38 }} /></Box><Typography variant="h5">3D viewport coming next</Typography><Typography color="text.secondary">The workspace is ready for an interactive canvas. Geometry, lighting, and scene tools will be introduced in the next phase.</Typography><Chip label="Viewport not initialized" variant="outlined" /></Stack>
+      <Box component="main" sx={{ p: { xs: 2, md: 3 }, minHeight: 520, display: "grid", background: "radial-gradient(circle at center, rgba(76,157,255,0.08), transparent 50%)" }}>
+        <SceneViewport />
       </Box>
       <Box component="aside" sx={{ p: 2, borderLeft: { md: 1 }, borderTop: { xs: 1, md: 0 }, borderColor: "divider" }}>
         <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 1.5 }}>Inspector</Typography>
