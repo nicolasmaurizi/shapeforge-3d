@@ -65,6 +65,17 @@ describe("configurator transform state", () => {
     expect(getRenderablePosition(object)).toEqual([0, 4, 0]);
   });
 
+  it("places the transform pivot at the visible center for every geometry and scale", () => {
+    const types = [GeometryType.Box, GeometryType.Sphere, GeometryType.Cylinder, GeometryType.Cone];
+    for (const type of types) {
+      useConfiguratorStore.getState().changeGeometry(type);
+      useConfiguratorStore.getState().updateObjectScale("y", 2);
+      const object = useConfiguratorStore.getState().sceneObjects[0];
+      const expectedSupport = type === GeometryType.Sphere ? 2 : 2;
+      expect(getRenderablePosition(object)).toEqual([0, expectedSupport, 0]);
+    }
+  });
+
   it("supports transform mode and space changes and resets only transforms", () => {
     const before = useConfiguratorStore.getState().sceneObjects[0];
     useConfiguratorStore.getState().setTransformMode("scale");

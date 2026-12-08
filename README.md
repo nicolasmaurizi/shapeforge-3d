@@ -49,7 +49,7 @@ The viewport renders one configurable blue object at a time. Box, sphere, cylind
 
 ## Transformations
 
-The Transformations panel edits position, rotation, and scale numerically and provides a dedicated reset action. Domain rotations are stored in degrees using XYZ order and converted to radians only at the Three.js boundary. Position X/Z values are world offsets; position Y is a user-controlled offset from the object’s supported ground placement. The viewport uses Drei `TransformControls`; OrbitControls are disabled during gizmo dragging and restored when the interaction ends. Translate, rotate, scale, and local/world controls are available in the viewport toolbar.
+The Transformations panel edits position, rotation, and scale numerically and provides a dedicated reset action. Domain rotations are stored in degrees using XYZ order and converted to radians only at the Three.js boundary. Position X/Z values are world offsets; position Y is a user-controlled offset from the object’s supported ground placement. The viewport uses a stable transform `Group` as the pivot, with the geometry/material mesh as its centered child; Drei `TransformControls` attaches directly to that group. OrbitControls are disabled during gizmo dragging and restored when the interaction ends. Translate, rotate, scale, and local/world controls are available in the viewport toolbar.
 
 ## Materials and textures
 

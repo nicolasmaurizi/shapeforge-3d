@@ -22,7 +22,7 @@ export const SceneContent = forwardRef<CameraControllerHandle>(function SceneCon
   const transformMode = useConfiguratorStore((state) => state.transformMode);
   const transformSpace = useConfiguratorStore((state) => state.transformSpace);
   const applyObjectTransform = useConfiguratorStore((state) => state.applyObjectTransform);
-  const objectGroupRef = useRef<THREE.Group>(null);
+  const objectGroupRef = useRef<THREE.Group>(null!);
   const [transformDragging, setTransformDragging] = useState(false);
   const darkMode = theme.palette.mode === "dark";
   const configuration = DEFAULT_SCENE_CONFIGURATION;
@@ -35,7 +35,7 @@ export const SceneContent = forwardRef<CameraControllerHandle>(function SceneCon
       <SceneLighting configuration={configuration.lighting} />
       <SceneGrid visible={gridVisible} darkMode={darkMode} />
       <axesHelper args={[3]} visible={axesVisible} />
-      <TransformControls mode={transformMode} space={transformSpace} onMouseDown={() => setTransformDragging(true)} onMouseUp={() => {
+      <TransformControls object={objectGroupRef} mode={transformMode} space={transformSpace} onMouseDown={() => setTransformDragging(true)} onMouseUp={() => {
         const group = objectGroupRef.current;
         if (group) {
           const supportOffset = getGroundAlignedY(sceneObject.geometry) * group.scale.y;
