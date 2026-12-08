@@ -2,10 +2,12 @@ import { create } from "zustand";
 import type { PaletteMode } from "@mui/material";
 import type { SceneObjectData, SceneObjectId } from "@/domain/interfaces/scene";
 import { createDefaultGeometryConfiguration, GeometryType, type GeometryParameterKey } from "@/domain/entities/GeometryConfiguration";
-import { createDefaultSceneObject, getGroundAlignedY } from "@/domain/entities/SceneObject";
+import { createDefaultSceneObject } from "@/domain/entities/SceneObject";
 import { GeometryParameterService, type GeometryParameterUpdateResult } from "@/domain/services/GeometryParameterService";
 import { MaterialPreset, TexturePreset, type MaterialPropertyKey } from "@/domain/entities/MaterialConfiguration";
 import { MaterialService, type MaterialUpdateResult } from "@/domain/services/MaterialService";
+import type { ObjectTransform, TransformAxis, TransformMode, TransformSpace } from "@/domain/entities/ObjectTransform";
+import { ObjectTransformService, type TransformUpdateResult } from "@/domain/services/ObjectTransformService";
 
 interface ConfiguratorState {
   themeMode: PaletteMode;
@@ -14,6 +16,8 @@ interface ConfiguratorState {
   activeGeometryType: GeometryType;
   gridVisible: boolean;
   axesVisible: boolean;
+  transformMode: TransformMode;
+  transformSpace: TransformSpace;
   setThemeMode: (mode: PaletteMode) => void;
   selectObject: (id: SceneObjectId | null) => void;
   setGridVisible: (visible: boolean) => void;
@@ -28,6 +32,13 @@ interface ConfiguratorState {
   setMaterialTexture: (texture: TexturePreset) => void;
   toggleWireframe: (enabled: boolean) => void;
   resetMaterial: () => void;
+  updateObjectPosition: (axis: TransformAxis, value: number) => TransformUpdateResult;
+  updateObjectRotation: (axis: TransformAxis, value: number) => TransformUpdateResult;
+  updateObjectScale: (axis: TransformAxis, value: number) => TransformUpdateResult;
+  applyObjectTransform: (transform: ObjectTransform) => TransformUpdateResult;
+  setTransformMode: (mode: TransformMode) => void;
+  setTransformSpace: (space: TransformSpace) => void;
+  resetObjectTransform: () => void;
 }
 
 export const useConfiguratorStore = create<ConfiguratorState>((set) => ({
@@ -37,6 +48,8 @@ export const useConfiguratorStore = create<ConfiguratorState>((set) => ({
   activeGeometryType: GeometryType.Box,
   gridVisible: true,
   axesVisible: false,
+  transformMode: "translate",
+  transformSpace: "world",
   setThemeMode: (themeMode) => set({ themeMode }),
   selectObject: (selectedObjectId) => set({ selectedObjectId }),
   setGridVisible: (gridVisible) => set({ gridVisible }),
@@ -50,7 +63,7 @@ export const useConfiguratorStore = create<ConfiguratorState>((set) => ({
         ...currentObject,
         name: geometry.name,
         geometry,
-        position: [0, getGroundAlignedY(geometry), 0],
+        position: currentObject.position,
       }],
     };
   }),
@@ -66,7 +79,7 @@ export const useConfiguratorStore = create<ConfiguratorState>((set) => ({
       result = GeometryParameterService.update(currentObject.geometry, key, value);
       if (!result.success) return state;
       return {
-        sceneObjects: [{ ...currentObject, geometry: result.configuration, position: [0, getGroundAlignedY(result.configuration), 0] }],
+        sceneObjects: [{ ...currentObject, geometry: result.configuration }],
       };
     });
     return result;
@@ -74,7 +87,7 @@ export const useConfiguratorStore = create<ConfiguratorState>((set) => ({
   resetGeometryParameters: () => set((state) => {
     const currentObject = state.sceneObjects[0] ?? createDefaultSceneObject();
     const geometry = GeometryParameterService.reset(currentObject.geometry);
-    return { sceneObjects: [{ ...currentObject, geometry, position: [0, getGroundAlignedY(geometry), 0] }] };
+    return { sceneObjects: [{ ...currentObject, geometry }] };
   }),
   setMaterialPreset: (preset) => set((state) => {
     const currentObject = state.sceneObjects[0] ?? createDefaultSceneObject();
@@ -112,6 +125,45 @@ export const useConfiguratorStore = create<ConfiguratorState>((set) => ({
     const currentObject = state.sceneObjects[0] ?? createDefaultSceneObject();
     return { sceneObjects: [{ ...currentObject, material: MaterialService.reset() }] };
   }),
+  updateObjectPosition: (axis, value) => updateTransformAxis("position", axis, value, set),
+  updateObjectRotation: (axis, value) => updateTransformAxis("rotation", axis, value, set),
+  updateObjectScale: (axis, value) => updateTransformAxis("scale", axis, value, set),
+  applyObjectTransform: (transform) => {
+    const result = ObjectTransformService.updateTransform(transform);
+    if (!result.success) return result;
+    set((state) => {
+      const currentObject = state.sceneObjects[0] ?? createDefaultSceneObject();
+      return { sceneObjects: [{ ...currentObject, position: vectorToTuple(result.transform.position), rotation: vectorToTuple(result.transform.rotation), scale: vectorToTuple(result.transform.scale) }] };
+    });
+    return result;
+  },
+  setTransformMode: (transformMode) => set({ transformMode }),
+  setTransformSpace: (transformSpace) => set({ transformSpace }),
+  resetObjectTransform: () => set((state) => {
+    const currentObject = state.sceneObjects[0] ?? createDefaultSceneObject();
+    const transform = ObjectTransformService.reset();
+    return { sceneObjects: [{ ...currentObject, position: vectorToTuple(transform.position), rotation: vectorToTuple(transform.rotation), scale: vectorToTuple(transform.scale) }] };
+  }),
 }));
 
 export const selectCurrentSceneObject = (state: ConfiguratorState): SceneObjectData => state.sceneObjects[0] ?? createDefaultSceneObject();
+
+function updateTransformAxis(category: "position" | "rotation" | "scale", axis: TransformAxis, value: number, set: (updater: (state: ConfiguratorState) => Partial<ConfiguratorState>) => void): TransformUpdateResult {
+  let result: TransformUpdateResult = { success: false, error: "Unable to update transform." };
+  set((state) => {
+    const currentObject = state.sceneObjects[0] ?? createDefaultSceneObject();
+    const currentTransform = objectToTransform(currentObject);
+    result = ObjectTransformService.updateAxis(currentTransform, category, axis, value);
+    if (!result.success) return state;
+    return { sceneObjects: [{ ...currentObject, position: vectorToTuple(result.transform.position), rotation: vectorToTuple(result.transform.rotation), scale: vectorToTuple(result.transform.scale) }] };
+  });
+  return result;
+}
+
+function objectToTransform(object: SceneObjectData): ObjectTransform {
+  return { position: { x: object.position[0], y: object.position[1], z: object.position[2] }, rotation: { x: object.rotation[0], y: object.rotation[1], z: object.rotation[2] }, scale: { x: object.scale[0], y: object.scale[1], z: object.scale[2] } };
+}
+
+function vectorToTuple(vector: { x: number; y: number; z: number }): [number, number, number] {
+  return [vector.x, vector.y, vector.z];
+}

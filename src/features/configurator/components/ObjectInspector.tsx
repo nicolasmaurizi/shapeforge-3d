@@ -11,6 +11,8 @@ function PropertyRow({ label, value }: Readonly<{ label: string; value: string }
 
 export function ObjectInspector() {
   const sceneObject = useConfiguratorStore(selectCurrentSceneObject);
+  const transformMode = useConfiguratorStore((state) => state.transformMode);
+  const transformSpace = useConfiguratorStore((state) => state.transformSpace);
   const parameters = getGeometryParametersSummary(sceneObject.geometry);
 
   return (
@@ -22,6 +24,13 @@ export function ObjectInspector() {
       <Typography variant="caption" color="text.secondary">Current parameters</Typography>
       {parameters.map((parameter) => <Typography key={parameter} variant="caption">{parameter}</Typography>)}
       <Divider />
+      <Typography variant="caption" color="text.secondary">Transform</Typography>
+      <PropertyRow label="Position X/Y/Z" value={sceneObject.position.map((value) => value.toFixed(2)).join(" / ")} />
+      <PropertyRow label="Rotation ° X/Y/Z" value={sceneObject.rotation.map((value) => value.toFixed(2)).join(" / ")} />
+      <PropertyRow label="Scale X/Y/Z" value={sceneObject.scale.map((value) => value.toFixed(2)).join(" / ")} />
+      <PropertyRow label="Mode" value={transformMode} />
+      <PropertyRow label="Space" value={transformSpace} />
+      <Typography variant="caption" color="text.secondary">Position Y is measured as an offset from the supported ground.</Typography>
       <Typography variant="caption" color="text.secondary">Position</Typography>
       <Typography variant="caption">({sceneObject.position.map((value) => value.toFixed(2)).join(", ")})</Typography>
       <Divider />
