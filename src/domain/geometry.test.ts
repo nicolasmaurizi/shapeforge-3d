@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { GeometryFactory } from "@/domain/factories/GeometryFactory";
 import { createDefaultGeometryConfiguration, GEOMETRY_DEFAULTS, GeometryType } from "@/domain/entities/GeometryConfiguration";
-import { createDefaultSceneObject, getGroundAlignedY } from "@/domain/entities/SceneObject";
+import { createDefaultSceneObject, getGroundAlignedY, getRenderablePosition } from "@/domain/entities/SceneObject";
 import { GeometryParameterService } from "@/domain/services/GeometryParameterService";
 import { useConfiguratorStore } from "@/features/configurator/store/useConfiguratorStore";
 
@@ -25,7 +25,7 @@ describe("GeometryFactory", () => {
     expect(GEOMETRY_DEFAULTS[GeometryType.Cylinder]).toMatchObject({ radiusTop: 1, radiusBottom: 1, height: 2, radialSegments: 32 });
     expect(GEOMETRY_DEFAULTS[GeometryType.Cone]).toMatchObject({ radius: 1, height: 2, radialSegments: 32 });
     expect(sceneObject.geometry.parameters).toMatchObject({ type: GeometryType.Box, width: 2, height: 2, depth: 2 });
-    expect(sceneObject.position).toEqual([0, 1, 0]);
+    expect(sceneObject.position).toEqual([0, 0, 0]);
     expect(getGroundAlignedY(createDefaultGeometryConfiguration(GeometryType.Sphere))).toBe(1);
     expect(getGroundAlignedY(createDefaultGeometryConfiguration(GeometryType.Cylinder))).toBe(1);
     expect(getGroundAlignedY(createDefaultGeometryConfiguration(GeometryType.Cone))).toBe(1);
@@ -88,7 +88,7 @@ describe("configurator geometry state", () => {
     const after = useConfiguratorStore.getState().sceneObjects[0];
     expect(after.id).toBe(before.id);
     expect(after.geometry.parameters).toEqual(GEOMETRY_DEFAULTS[GeometryType.Cylinder]);
-    expect(after.position).toEqual([0, 1, 0]);
+    expect(after.position).toEqual([0, 0, 0]);
   });
 
   it("updates the factory output and ground alignment after a parameter change", () => {
@@ -96,7 +96,8 @@ describe("configurator geometry state", () => {
     const result = useConfiguratorStore.getState().updateGeometryParameter("height", 4);
     expect(result.success).toBe(true);
     const sceneObject = useConfiguratorStore.getState().sceneObjects[0];
-    expect(sceneObject.position).toEqual([0, 2, 0]);
+    expect(sceneObject.position).toEqual([0, 0, 0]);
+    expect(getRenderablePosition(sceneObject)).toEqual([0, 2, 0]);
     const geometry = GeometryFactory.create(sceneObject.geometry);
     expect(geometry).toBeInstanceOf(THREE.BoxGeometry);
     expect((geometry as THREE.BoxGeometry).parameters.height).toBe(4);
@@ -115,7 +116,7 @@ describe("configurator geometry state", () => {
     expect(after.geometry.parameters.type).toBe(GeometryType.Sphere);
     expect(after.id).toBe(before.id);
     expect(after.material).toEqual(before.material);
-    expect(after.position).toEqual([0, 1, 0]);
+    expect(after.position).toEqual([0, 0, 0]);
     expect(useConfiguratorStore.getState().gridVisible).toBe(false);
     expect(useConfiguratorStore.getState().axesVisible).toBe(true);
   });
@@ -130,7 +131,7 @@ describe("configurator geometry state", () => {
     const state = useConfiguratorStore.getState();
     expect(state.activeGeometryType).toBe(GeometryType.Box);
     expect(state.sceneObjects[0].geometry.parameters.type).toBe(GeometryType.Box);
-    expect(state.sceneObjects[0].position).toEqual([0, 1, 0]);
+    expect(state.sceneObjects[0].position).toEqual([0, 0, 0]);
     expect(state.gridVisible).toBe(false);
     expect(state.axesVisible).toBe(true);
   });
