@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Box, Button, FormHelperText, Slider, Stack, TextField, Typography } from "@mui/material";
 import { getGeometryParameterDefinitions, getGeometryParameterValue, type GeometryParameterDefinition, type GeometryParameterKey } from "@/domain/entities/GeometryConfiguration";
 import { selectCurrentSceneObject, useConfiguratorStore } from "@/features/configurator/store/useConfiguratorStore";
@@ -16,12 +16,13 @@ export function GeometryDimensionsPanel() {
   const sceneObject = useConfiguratorStore(selectCurrentSceneObject);
   const updateGeometryParameter = useConfiguratorStore((state) => state.updateGeometryParameter);
   const resetGeometryParameters = useConfiguratorStore((state) => state.resetGeometryParameters);
-  const definitions = getGeometryParameterDefinitions(sceneObject.geometry.parameters.type);
+  const definitions = useMemo(() => sceneObject ? getGeometryParameterDefinitions(sceneObject.geometry.parameters.type) : [], [sceneObject]);
   const [drafts, setDrafts] = useState<DraftValues>({});
   const [errors, setErrors] = useState<ValidationErrors>({});
 
   /* The draft form mirrors external Zustand changes after geometry switches and resets. */
   useEffect(() => {
+    if (!sceneObject) return;
     const nextDrafts: DraftValues = {};
     for (const definition of definitions) {
       const value = getGeometryParameterValue(sceneObject.geometry, definition.key);
@@ -30,7 +31,7 @@ export function GeometryDimensionsPanel() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- synchronize local drafts with external scene state
     setDrafts(nextDrafts);
     setErrors({});
-  }, [definitions, sceneObject.geometry]);
+  }, [definitions, sceneObject]);
 
   const commitValue = (definition: GeometryParameterDefinition, rawValue: string) => {
     if (rawValue.trim() === "") {
@@ -55,6 +56,7 @@ export function GeometryDimensionsPanel() {
     }
   };
 
+  if (!sceneObject) return <Typography variant="body2" color="text.secondary">Select an object to edit dimensions.</Typography>;
   return (
     <Stack spacing={2}>
       <Box>

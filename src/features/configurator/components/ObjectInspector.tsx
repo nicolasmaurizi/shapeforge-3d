@@ -13,6 +13,7 @@ export function ObjectInspector() {
   const sceneObject = useConfiguratorStore(selectCurrentSceneObject);
   const transformMode = useConfiguratorStore((state) => state.transformMode);
   const transformSpace = useConfiguratorStore((state) => state.transformSpace);
+  if (!sceneObject) return <Typography variant="body2" color="text.secondary">No object selected.</Typography>;
   const parameters = getGeometryParametersSummary(sceneObject.geometry);
 
   return (

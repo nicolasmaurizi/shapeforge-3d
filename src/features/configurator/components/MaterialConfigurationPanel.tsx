@@ -29,15 +29,18 @@ export function MaterialConfigurationPanel() {
   const setMaterialTexture = useConfiguratorStore((state) => state.setMaterialTexture);
   const toggleWireframe = useConfiguratorStore((state) => state.toggleWireframe);
   const resetMaterial = useConfiguratorStore((state) => state.resetMaterial);
-  const [colorDraft, setColorDraft] = useState(sceneObject.material.color);
+  const [colorDraft, setColorDraft] = useState(sceneObject?.material.color ?? "#4C9DFF");
   const [colorError, setColorError] = useState<string | undefined>();
 
   useEffect(() => {
     // Synchronize the temporary text draft after presets or external material updates.
+    if (!sceneObject) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setColorDraft(sceneObject.material.color);
     setColorError(undefined);
-  }, [sceneObject.material.color]);
+  }, [sceneObject?.material.color, sceneObject]);
+
+  if (!sceneObject) return <Typography variant="body2" color="text.secondary">Select an object to edit materials.</Typography>;
 
   const commitColor = (value: string) => {
     const result = setMaterialColor(value);

@@ -17,7 +17,7 @@ const geometryOptions = [
 ];
 
 export function GeometrySelector() {
-  const activeGeometryType = useConfiguratorStore((state) => state.activeGeometryType);
+  const activeGeometryType = useConfiguratorStore((state) => state.sceneObjects.find((object) => object.id === state.selectedObjectId)?.geometry.parameters.type);
   const changeGeometry = useConfiguratorStore((state) => state.changeGeometry);
   const resetGeometry = useConfiguratorStore((state) => state.resetGeometry);
 
