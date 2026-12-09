@@ -1,4 +1,4 @@
-import { GeometryType, getGeometryParameterDefinitions, type GeometryConfiguration } from "@/domain/entities/GeometryConfiguration";
+import { GeometryType, getGeometryParameterDefinitions, type GeometryConfiguration, type GeometryParameterKey, type GeometryParameters } from "@/domain/entities/GeometryConfiguration";
 import { MaterialPreset, TexturePreset, normalizeHexColor, type MaterialConfiguration } from "@/domain/entities/MaterialConfiguration";
 import type { SceneObject } from "@/domain/entities/SceneObject";
 
@@ -77,14 +77,29 @@ function validateGeometry(value: unknown, id: string): GeometryConfiguration {
   if (!isRecord(value) || !isRecord(value.parameters)) throw new SceneDocumentValidationError(`Object ${id} has an invalid geometry configuration.`);
   const type = value.parameters.type;
   if (!isGeometryType(type)) throw new SceneDocumentValidationError(`Object ${id} has an unsupported geometry type.`);
-  const definitions = getGeometryParameterDefinitions(type);
-  const parameters: Record<string, unknown> = { type };
-  for (const definition of definitions) {
-    const number = value.parameters[definition.key];
-    if (typeof number !== "number" || !Number.isFinite(number) || number < definition.min || number > definition.max || (definition.numericType === "integer" && !Number.isInteger(number))) throw new SceneDocumentValidationError(`Object ${id} has an invalid ${definition.label}.`);
-    parameters[definition.key] = number;
+  return { id, name: typeof value.name === "string" && value.name.trim() ? value.name : type, parameters: validateGeometryParameters(value.parameters, type, id) };
+}
+
+function validateGeometryParameters(value: Record<string, unknown>, type: GeometryType, id: string): GeometryParameters {
+  switch (type) {
+    case GeometryType.Box:
+      return { type, width: validateGeometryParameter(value, type, "width", id), height: validateGeometryParameter(value, type, "height", id), depth: validateGeometryParameter(value, type, "depth", id) };
+    case GeometryType.Sphere:
+      return { type, radius: validateGeometryParameter(value, type, "radius", id), widthSegments: validateGeometryParameter(value, type, "widthSegments", id), heightSegments: validateGeometryParameter(value, type, "heightSegments", id) };
+    case GeometryType.Cylinder:
+      return { type, radiusTop: validateGeometryParameter(value, type, "radiusTop", id), radiusBottom: validateGeometryParameter(value, type, "radiusBottom", id), height: validateGeometryParameter(value, type, "height", id), radialSegments: validateGeometryParameter(value, type, "radialSegments", id) };
+    case GeometryType.Cone:
+      return { type, radius: validateGeometryParameter(value, type, "radius", id), height: validateGeometryParameter(value, type, "height", id), radialSegments: validateGeometryParameter(value, type, "radialSegments", id) };
   }
-  return { id, name: typeof value.name === "string" && value.name.trim() ? value.name : type, parameters: parameters as unknown as GeometryConfiguration["parameters"] };
+}
+
+function validateGeometryParameter(value: Record<string, unknown>, type: GeometryType, key: GeometryParameterKey, id: string): number {
+  const definition = getGeometryParameterDefinitions(type).find((item) => item.key === key);
+  const number = value[key];
+  if (!definition || typeof number !== "number" || !Number.isFinite(number) || number < definition.min || number > definition.max || (definition.numericType === "integer" && !Number.isInteger(number))) {
+    throw new SceneDocumentValidationError(`Object ${id} has an invalid ${definition?.label ?? key}.`);
+  }
+  return number;
 }
 
 function validateMaterial(value: unknown, id: string): MaterialConfiguration {

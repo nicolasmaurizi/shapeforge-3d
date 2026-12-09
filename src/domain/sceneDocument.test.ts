@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GeometryType } from "@/domain/entities/GeometryConfiguration";
+import { createDefaultGeometryConfiguration } from "@/domain/entities/GeometryConfiguration";
 import { MaterialPreset, TexturePreset } from "@/domain/entities/MaterialConfiguration";
 import { MAX_SCENE_OBJECT_COUNT, MAX_SCENE_OBJECT_NAME_LENGTH, MAX_SCENE_SERIALIZED_BYTES, SceneDocumentValidationError, SceneSerializer } from "@/domain/entities/SceneDocument";
 import { createSceneAutosaveController, ScenePersistenceService, type SceneSnapshot } from "@/domain/services/ScenePersistenceService";
@@ -28,6 +29,14 @@ describe("SceneSerializer", () => {
     const duplicate = { schemaVersion: 1, scene: { objects: [object, object], selectedObjectId: object.id } };
     expect(() => SceneSerializer.deserialize(duplicate)).toThrow("Duplicate object ID");
     expect(() => SceneSerializer.deserialize({ schemaVersion: 1, scene: { objects: [{ ...object, position: [Number.NaN, 0, 0] }], selectedObjectId: object.id } })).toThrow("position");
+    expect(() => SceneSerializer.deserialize({ schemaVersion: 1, scene: { objects: [{ ...object, geometry: { ...object.geometry, parameters: { type: "torus" } } }], selectedObjectId: object.id } })).toThrow("unsupported geometry type");
+    expect(() => SceneSerializer.deserialize({ schemaVersion: 1, scene: { objects: [{ ...object, geometry: { ...object.geometry, parameters: { type: GeometryType.Box, width: 0, height: 2, depth: 2 } } }], selectedObjectId: object.id } })).toThrow("Width");
+  });
+
+  it.each(Object.values(GeometryType))("parses valid %s geometry parameters without widening", (type) => {
+    const object = { ...useConfiguratorStore.getState().sceneObjects[0], geometry: createDefaultGeometryConfiguration(type, "geometry-test") };
+    const document = SceneSerializer.deserialize(SceneSerializer.serialize([object], object.id));
+    expect(document.scene.objects[0].geometry.parameters.type).toBe(type);
   });
 
   it("does not accept a selection that is absent from the imported scene", () => {
