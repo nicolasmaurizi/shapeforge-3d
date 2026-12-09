@@ -7,6 +7,7 @@ import { DEFAULT_SCENE_CONFIGURATION } from "@/domain/entities/SceneConfiguratio
 import { CameraControllerHandle } from "./CameraControls";
 import { SceneContent } from "./SceneContent";
 import { ViewportToolbar } from "./ViewportToolbar";
+import { useConfiguratorStore } from "@/features/configurator/store/useConfiguratorStore";
 
 function WebGLFallback() {
   return (
@@ -22,6 +23,7 @@ function WebGLFallback() {
 export function SceneViewport() {
   const cameraController = useRef<CameraControllerHandle>(null);
   const camera = DEFAULT_SCENE_CONFIGURATION.camera;
+  const clearSelection = useConfiguratorStore((state) => state.clearSelection);
 
   return (
     <Box sx={{ position: "relative", width: "100%", height: "100%", minHeight: 520, overflow: "hidden", border: 1, borderColor: "divider", borderRadius: 2 }}>
@@ -31,6 +33,7 @@ export function SceneViewport() {
         camera={{ position: [camera.position.x, camera.position.y, camera.position.z], fov: camera.fieldOfView, near: camera.near, far: camera.far }}
         fallback={<WebGLFallback />}
         gl={{ antialias: true, powerPreference: "high-performance" }}
+        onPointerMissed={() => clearSelection()}
       >
         <SceneContent ref={cameraController} />
       </Canvas>
