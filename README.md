@@ -32,6 +32,10 @@ npm run dev
 
 Open `http://localhost:3000`.
 
+## Production and Vercel
+
+The app is a client-side 3D editor with no backend or required environment variables. Deploy the repository to Vercel using the default Next.js settings, or validate locally with `npm run build` followed by `npm run start`. Browser storage is local to each user and browser profile; it is not a cloud backup. WebGL support is required for the viewport, while the rest of the editor remains available with the viewport fallback.
+
 ## Commands
 
 ```bash
@@ -46,6 +50,8 @@ npm run start          # Start production server
 ## Current viewport
 
 The viewport renders a selectable collection of configurable objects. Box, sphere, cylinder, and cone geometries are created through a typed `GeometryFactory`, aligned to the ground plane, and shown with a perspective camera, orbit rotation, damping, zoom, pan, soft shadows, a ground grid, and toolbar actions for camera reset, grid visibility, axes visibility, translate/rotate/scale mode, and local/world space. The Scene objects panel supports adding, selecting, renaming, duplicating, deleting, and resetting objects. The Dimensions panel uses centralized metadata to drive synchronized sliders and numeric inputs, with domain validation for ranges, integer segments, and geometry-specific parameters. WebGL initialization has a user-friendly fallback.
+
+The viewport handles WebGL context loss with a recovery message. Selection changes keep stable object keys and memoized object nodes so unrelated geometry and texture resources are not recreated.
 
 ## Transformations
 
