@@ -42,10 +42,24 @@ The app is a client-side 3D editor with no backend or required environment varia
 npm run typecheck       # TypeScript validation
 npm run lint            # ESLint
 npm run test            # Vitest domain and store tests
+npm run test:integration # React and persistence integration tests
+npm run test:e2e        # Playwright browser smoke test
 npm run format:check   # Prettier validation
 npm run build          # Production build
 npm run start          # Start production server
 ```
+
+## Testing architecture
+
+Vitest runs the fast domain and store suite in a Node environment. React and persistence integration tests use React Testing Library with jsdom and are kept in `*.integration.test.tsx` files so they do not run as part of the default unit suite. Playwright runs separately against a deterministic Next.js development server with a fresh Chromium context.
+
+Install the Playwright browser once before running the smoke test:
+
+```bash
+npx playwright install chromium
+```
+
+The browser test requires a WebGL-capable Chromium environment. If WebGL is unavailable, the application fallback can still render, but the full viewport workflow should be validated on a local machine with GPU/WebGL support.
 
 ## Current viewport
 
@@ -81,4 +95,4 @@ The Scene files menu exports and imports the versioned JSON document, exports a 
 
 ## Limitations
 
-Backend services, cloud storage, authentication, undo/redo, and arbitrary GLB/GLTF model import remain out of scope. LocalStorage is subject to browser quota and privacy-mode restrictions. Gizmo changes are committed to Zustand on drag completion rather than on every pointer-move event. Browser-level visual verification was not available in this environment.
+Backend services, cloud storage, authentication, undo/redo, and arbitrary GLB/GLTF model import remain out of scope. LocalStorage is subject to browser quota and privacy-mode restrictions. Gizmo changes are committed to Zustand on drag completion rather than on every pointer-move event. jsdom does not emulate WebGL; the Playwright smoke test requires a Chromium environment with WebGL support.
