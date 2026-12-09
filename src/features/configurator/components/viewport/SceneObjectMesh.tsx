@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { Edges } from "@react-three/drei";
 import { GeometryFactory } from "@/domain/factories/GeometryFactory";
 import type { SceneObject } from "@/domain/entities/SceneObject";
@@ -8,7 +8,7 @@ import { createProceduralTexture } from "@/lib/three/createProceduralTexture";
 import { useDeferredResourceDisposal } from "@/lib/three/useDeferredResourceDisposal";
 import { createMaterialRenderProperties, shouldUsePhysicalMaterial } from "@/lib/three/MaterialRenderingAdapter";
 
-export function SceneObjectMesh({ sceneObject, selected, onSelect }: Readonly<{ sceneObject: SceneObject; selected: boolean; onSelect: () => void }>) {
+export const SceneObjectMesh = memo(function SceneObjectMesh({ sceneObject, selected, onSelect }: Readonly<{ sceneObject: SceneObject; selected: boolean; onSelect: () => void }>) {
   const geometry = useMemo(() => GeometryFactory.create(sceneObject.geometry), [sceneObject.geometry]);
   const texture = useMemo(() => createProceduralTexture(sceneObject.material.texture), [sceneObject.material.texture]);
 
@@ -41,4 +41,4 @@ export function SceneObjectMesh({ sceneObject, selected, onSelect }: Readonly<{ 
       {selected ? <Edges color="#4c9dff" lineWidth={2} /> : null}
     </mesh>
   );
-}
+});

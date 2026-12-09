@@ -1,6 +1,6 @@
 "use client";
 import { useTheme } from "@mui/material/styles";
-import { forwardRef, useRef, useState } from "react";
+import { forwardRef, memo, useMemo, useRef, useState } from "react";
 import { TransformControls } from "@react-three/drei";
 import * as THREE from "three";
 import { useConfiguratorStore } from "@/features/configurator/store/useConfiguratorStore";
@@ -12,6 +12,15 @@ import { CameraControls } from "./CameraControls";
 import { SceneGrid } from "./SceneGrid";
 import { SceneLighting } from "./SceneLighting";
 import { SceneObjectMesh } from "./SceneObjectMesh";
+
+const SceneObjectNode = memo(function SceneObjectNode({ object, selected, groupRef, selectObject }: Readonly<{ object: SceneObject; selected: boolean; groupRef?: React.Ref<THREE.Group>; selectObject: (id: string) => void }>) {
+  const position = useMemo(() => getRenderablePosition(object), [object]);
+  const rotation = useMemo(() => {
+    const radians = ObjectTransformService.degreesToRadians({ x: object.rotation[0], y: object.rotation[1], z: object.rotation[2] });
+    return [radians.x, radians.y, radians.z] as [number, number, number];
+  }, [object]);
+  return <group ref={groupRef} position={position} rotation={rotation} scale={object.scale}><SceneObjectMesh sceneObject={object} selected={selected} onSelect={() => selectObject(object.id)} /></group>;
+});
 
 export const SceneContent = forwardRef<CameraControllerHandle>(function SceneContent(_, ref) {
   const theme = useTheme();
@@ -35,10 +44,7 @@ export const SceneContent = forwardRef<CameraControllerHandle>(function SceneCon
     }
     setTransformDragging(false);
   };
-  const renderObject = (object: SceneObject) => {
-    const rotation = ObjectTransformService.degreesToRadians({ x: object.rotation[0], y: object.rotation[1], z: object.rotation[2] });
-    return <group key={object.id} ref={object.id === selectedId ? selectedGroupRef : undefined} position={getRenderablePosition(object)} rotation={[rotation.x, rotation.y, rotation.z]} scale={object.scale}><SceneObjectMesh sceneObject={object} selected={object.id === selectedId} onSelect={() => selectObject(object.id)} /></group>;
-  };
+  const renderObject = (object: SceneObject) => <SceneObjectNode key={object.id} object={object} selected={object.id === selectedId} groupRef={object.id === selectedId ? selectedGroupRef : undefined} selectObject={selectObject} />;
   return <>
     <color attach="background" args={[theme.palette.mode === "dark" ? configuration.background.dark : configuration.background.light]} />
     <CameraControls ref={ref} configuration={configuration.camera} enabled={!transformDragging} />
