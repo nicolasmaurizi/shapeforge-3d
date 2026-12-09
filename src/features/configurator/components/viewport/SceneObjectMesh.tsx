@@ -14,7 +14,7 @@ export const SceneObjectMesh = memo(function SceneObjectMesh({ sceneObject, sele
 
   useDeferredResourceDisposal(geometry);
   useDeferredResourceDisposal(texture);
-  const materialProperties = createMaterialRenderProperties(sceneObject.material, texture);
+  const { map, ...materialProperties } = createMaterialRenderProperties(sceneObject.material, texture);
 
   return (
     <mesh
@@ -25,11 +25,12 @@ export const SceneObjectMesh = memo(function SceneObjectMesh({ sceneObject, sele
       {shouldUsePhysicalMaterial(sceneObject.material) ? (
         <meshPhysicalMaterial
           {...materialProperties}
+          {...(map ? { map } : {})}
         />
       ) : (
         <meshStandardMaterial
           color={materialProperties.color}
-          map={materialProperties.map}
+          {...(map ? { map } : {})}
           metalness={materialProperties.metalness}
           roughness={materialProperties.roughness}
           opacity={materialProperties.opacity}

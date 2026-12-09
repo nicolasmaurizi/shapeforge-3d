@@ -18,9 +18,25 @@ export function createExportScene(objects: readonly SceneObject[]): ExportSceneR
     const geometry = GeometryFactory.create(object.geometry);
     const texture = createProceduralTexture(object.material.texture);
     const properties = createMaterialRenderProperties(object.material, texture);
+    const standardProperties = {
+      color: properties.color,
+      metalness: properties.metalness,
+      roughness: properties.roughness,
+      opacity: properties.opacity,
+      transparent: properties.transparent,
+      wireframe: properties.wireframe,
+      depthWrite: properties.depthWrite,
+      ...(properties.map ? { map: properties.map } : {}),
+    };
+    const physicalProperties = {
+      ...standardProperties,
+      transmission: properties.transmission,
+      ior: properties.ior,
+      thickness: properties.thickness,
+    };
     const material = shouldUsePhysicalMaterial(object.material)
-      ? new THREE.MeshPhysicalMaterial(properties)
-      : new THREE.MeshStandardMaterial(properties);
+      ? new THREE.MeshPhysicalMaterial(physicalProperties)
+      : new THREE.MeshStandardMaterial(standardProperties);
     const mesh = new THREE.Mesh(geometry, material);
     const rotation = ObjectTransformService.degreesToRadians({ x: object.rotation[0], y: object.rotation[1], z: object.rotation[2] });
     mesh.name = object.name;

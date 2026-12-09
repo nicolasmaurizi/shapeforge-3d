@@ -43,7 +43,7 @@ export const SceneViewport = forwardRef<SceneExportHandle>(function SceneViewpor
   return (
     <Box sx={{ position: "relative", width: "100%", height: "100%", minHeight: 520, overflow: "hidden", border: 1, borderColor: "divider", borderRadius: 2 }}>
       <Canvas
-        shadows
+        shadows="percentage"
         dpr={[1, 2]}
         camera={{ position: [camera.position.x, camera.position.y, camera.position.z], fov: camera.fieldOfView, near: camera.near, far: camera.far }}
         fallback={<WebGLFallback />}
