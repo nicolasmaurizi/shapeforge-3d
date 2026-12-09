@@ -8,7 +8,19 @@ Next.js App Router, React, strict TypeScript, Material UI, Three.js, React Three
 
 ## Architecture
 
-The project separates presentation from future domain behavior. Functional React components own rendering and interaction, while domain interfaces provide serializable contracts for scene data. Zustand currently holds only lightweight UI/application state. Three.js dependencies are installed and isolated from the server-rendered shell so a client-only viewport can be added without WebGL SSR issues.
+ShapeForge 3D uses a pragmatic layered client architecture. The App Router provides the server-rendered shell and metadata, while the editor runs in client components. Zustand owns the serializable scene state; typed domain entities, validation, services, and factories enforce scene rules; and React Three Fiber projects that state into the WebGL viewport. Persistence and file export remain explicit boundaries around the scene document.
+
+```mermaid
+flowchart LR
+  UI[React and MUI UI] --> Store[Zustand scene state]
+  Store --> Domain[Typed domain services]
+  Domain --> Viewport[React Three Fiber viewport]
+  Store --> Persistence[(Versioned localStorage)]
+  UI --> Files[Import and export commands]
+  Files --> Domain
+```
+
+See the [detailed architecture documentation](docs/architecture.md) for responsibilities, data flows, design principles, testing boundaries, and tradeoffs.
 
 ## Structure
 
@@ -20,6 +32,7 @@ src/
   features/configurator/  Configurator state, dimensions/material/transform panels, inspector, and viewport
   lib/three/              Client-only procedural texture generation
   theme/                  MUI theme factory and client registry
+  docs/                   Architecture and system design documentation
 public/assets/             Future textures, models, and icons
 ```
 
