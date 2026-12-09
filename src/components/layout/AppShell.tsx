@@ -19,7 +19,7 @@ import { ObjectTransformPanel } from "@/features/configurator/components/ObjectT
 import { ObjectInspector } from "@/features/configurator/components/ObjectInspector";
 import { SceneObjectsPanel } from "@/features/configurator/components/SceneObjectsPanel";
 import { selectCurrentSceneObject, useConfiguratorStore } from "@/features/configurator/store/useConfiguratorStore";
-import { SceneSerializer, type SceneDocument } from "@/domain/entities/SceneDocument";
+import { MAX_SCENE_SERIALIZED_BYTES, SceneSerializer, type SceneDocument } from "@/domain/entities/SceneDocument";
 import { SceneExportService } from "@/domain/services/SceneExportService";
 import { ScenePersistenceBridge } from "@/features/configurator/components/ScenePersistenceBridge";
 import type { SceneExportHandle } from "@/features/configurator/components/viewport/SceneExportBridge";
@@ -48,7 +48,7 @@ export function AppShell() {
 
   const handleImportFile = async (file: File | undefined) => {
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { setMessage("Scene files must be smaller than 5 MB."); return; }
+    if (file.size > MAX_SCENE_SERIALIZED_BYTES) { setMessage(`Scene files must be smaller than ${MAX_SCENE_SERIALIZED_BYTES / (1024 * 1024)} MB.`); return; }
     try { setPendingImport(SceneSerializer.deserialize(await file.text())); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Scene file could not be imported."); }
   };

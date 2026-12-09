@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GeometryType } from "@/domain/entities/GeometryConfiguration";
 import { MaterialPreset, TexturePreset } from "@/domain/entities/MaterialConfiguration";
-import { SceneDocumentValidationError, SceneSerializer } from "@/domain/entities/SceneDocument";
-import { ScenePersistenceService } from "@/domain/services/ScenePersistenceService";
+import { MAX_SCENE_OBJECT_COUNT, MAX_SCENE_OBJECT_NAME_LENGTH, MAX_SCENE_SERIALIZED_BYTES, SceneDocumentValidationError, SceneSerializer } from "@/domain/entities/SceneDocument";
+import { createSceneAutosaveController, ScenePersistenceService, type SceneSnapshot } from "@/domain/services/ScenePersistenceService";
 import { useConfiguratorStore } from "@/features/configurator/store/useConfiguratorStore";
 
 describe("SceneSerializer", () => {
@@ -32,6 +32,22 @@ describe("SceneSerializer", () => {
 
   it("does not accept a selection that is absent from the imported scene", () => {
     expect(() => SceneSerializer.deserialize({ schemaVersion: 1, scene: { objects: [], selectedObjectId: "missing" } })).toThrow("Selected object ID");
+  });
+
+  it("enforces centralized object, name, and serialized-size limits", () => {
+    const object = useConfiguratorStore.getState().sceneObjects[0];
+    const objects = Array.from({ length: MAX_SCENE_OBJECT_COUNT + 1 }, (_, index) => ({ ...object, id: `object-${index}` }));
+    expect(() => SceneSerializer.createDocument(objects, null)).toThrow(`more than ${MAX_SCENE_OBJECT_COUNT}`);
+    expect(() => SceneSerializer.createDocument([{ ...object, name: "x".repeat(MAX_SCENE_OBJECT_NAME_LENGTH + 1) }], object.id)).toThrow("characters or fewer");
+    expect(() => SceneSerializer.deserialize("x".repeat(MAX_SCENE_SERIALIZED_BYTES + 1))).toThrow("smaller than");
+  });
+
+  it("rejects invalid imports before mutating the store", () => {
+    const store = useConfiguratorStore.getState();
+    const before = store.sceneObjects;
+    const object = before[0];
+    expect(() => store.importScene({ schemaVersion: 1, metadata: { application: "ShapeForge 3D", exportedAt: new Date().toISOString() }, scene: { objects: [{ ...object, position: [Number.POSITIVE_INFINITY, 0, 0] }], selectedObjectId: object.id } })).toThrow("position");
+    expect(useConfiguratorStore.getState().sceneObjects).toBe(before);
   });
 
   it("restores valid storage and reports corrupted storage without throwing", () => {
@@ -97,5 +113,47 @@ describe("persistence lifecycle", () => {
     const afterFirst = useConfiguratorStore.getState();
     store.restorePersistedScene();
     expect(useConfiguratorStore.getState()).toBe(afterFirst);
+  });
+});
+
+describe("scene autosave controller", () => {
+  afterEach(() => vi.useRealTimers());
+
+  function snapshot(id: string): SceneSnapshot {
+    return { sceneObjects: [{ id, name: id, geometry: { id, name: "Box", parameters: { type: GeometryType.Box, width: 1, height: 1, depth: 1 } }, position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1], material: { preset: MaterialPreset.Matte, color: "#4C9DFF", metalness: 0, roughness: 0.85, opacity: 1, transparent: false, transmission: 0, ior: 1.5, thickness: 0.5, wireframe: false, texture: TexturePreset.None } }], selectedObjectId: id };
+  }
+
+  it("debounces rapid changes and flushes the latest snapshot once", () => {
+    vi.useFakeTimers();
+    const saved: string[] = [];
+    const controller = createSceneAutosaveController({ delayMs: 450, onSaving: () => undefined, save: (value) => { saved.push(value.selectedObjectId ?? "none"); return { success: true }; }, onComplete: () => undefined });
+    controller.schedule(snapshot("first"));
+    controller.schedule(snapshot("latest"));
+    vi.advanceTimersByTime(449);
+    expect(saved).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(saved).toEqual(["latest"]);
+    controller.flush();
+    expect(saved).toEqual(["latest"]);
+    controller.dispose();
+  });
+
+  it("flushes pending work during disposal and ignores later schedules", () => {
+    const saved: string[] = [];
+    const controller = createSceneAutosaveController({ delayMs: 450, onSaving: () => undefined, save: (value) => { saved.push(value.selectedObjectId ?? "none"); return { success: true }; }, onComplete: () => undefined });
+    controller.schedule(snapshot("pending"));
+    controller.dispose();
+    controller.schedule(snapshot("ignored"));
+    expect(saved).toEqual(["pending"]);
+  });
+
+  it("allows a failed revision to be retried by a later flush", () => {
+    let attempts = 0;
+    const controller = createSceneAutosaveController({ delayMs: 450, onSaving: () => undefined, save: () => { attempts += 1; return attempts === 1 ? { success: false, error: "temporary failure" } : { success: true }; }, onComplete: () => undefined });
+    controller.schedule(snapshot("retry"));
+    controller.flush();
+    controller.flush();
+    expect(attempts).toBe(2);
+    controller.dispose();
   });
 });

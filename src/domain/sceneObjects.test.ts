@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { GeometryType } from "@/domain/entities/GeometryConfiguration";
+import { MAX_SCENE_OBJECT_COUNT } from "@/domain/entities/SceneDocument";
 import { useConfiguratorStore } from "@/features/configurator/store/useConfiguratorStore";
 
 describe("multi-object scene management", () => {
@@ -39,5 +40,15 @@ describe("multi-object scene management", () => {
     const result = useConfiguratorStore.getState().updateObjectPosition("x", 0);
     expect(result.success).toBe(true);
     expect(useConfiguratorStore.getState().sceneObjects[0]).toBe(before);
+  });
+
+  it("rejects the 101st object before mutating the scene", () => {
+    const store = useConfiguratorStore.getState();
+    for (let index = 1; index < MAX_SCENE_OBJECT_COUNT; index += 1) store.addObject(GeometryType.Box);
+    const before = useConfiguratorStore.getState().sceneObjects;
+    expect(store.addObject(GeometryType.Cone)).toBeNull();
+    expect(useConfiguratorStore.getState().sceneObjects).toBe(before);
+    expect(store.duplicateObject()).toBeNull();
+    expect(useConfiguratorStore.getState().sceneObjects).toBe(before);
   });
 });

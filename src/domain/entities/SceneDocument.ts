@@ -4,6 +4,10 @@ import type { SceneObject } from "@/domain/entities/SceneObject";
 
 export const SCENE_SCHEMA_VERSION = 1 as const;
 export const SCENE_APPLICATION_NAME = "ShapeForge 3D" as const;
+/** Conservative browser-editor limits shared by file import and local persistence. */
+export const MAX_SCENE_OBJECT_COUNT = 100;
+export const MAX_SCENE_SERIALIZED_BYTES = 5 * 1024 * 1024;
+export const MAX_SCENE_OBJECT_NAME_LENGTH = 64;
 
 export interface SceneDocument {
   schemaVersion: typeof SCENE_SCHEMA_VERSION;
@@ -18,7 +22,9 @@ export class SceneDocumentValidationError extends Error {
 export class SceneSerializer {
   public static serialize(objects: readonly SceneObject[], selectedObjectId: string | null, exportedAt = new Date().toISOString()): string {
     const document = this.createDocument(objects, selectedObjectId, exportedAt);
-    return JSON.stringify(document, null, 2);
+    const serialized = JSON.stringify(document, null, 2);
+    assertSerializedSize(serialized);
+    return serialized;
   }
 
   public static createDocument(objects: readonly SceneObject[], selectedObjectId: string | null, exportedAt = new Date().toISOString()): SceneDocument {
@@ -29,6 +35,7 @@ export class SceneSerializer {
   public static deserialize(value: string | unknown): SceneDocument {
     let parsed: unknown = value;
     if (typeof value === "string") {
+      assertSerializedSize(value);
       try { parsed = JSON.parse(value) as unknown; } catch { throw new SceneDocumentValidationError("Scene file is not valid JSON."); }
     }
     return validateDocument(parsed);
@@ -46,6 +53,7 @@ function validateDocument(value: unknown): SceneDocument {
 }
 
 function validateScene(objects: readonly unknown[], selectedObjectId: string | null): { objects: SceneObject[]; selectedObjectId: string | null } {
+  if (objects.length > MAX_SCENE_OBJECT_COUNT) throw new SceneDocumentValidationError(`Scenes cannot contain more than ${MAX_SCENE_OBJECT_COUNT} objects.`);
   const ids = new Set<string>();
   const normalized = objects.map((value, index) => {
     const object = validateSceneObject(value, index);
@@ -61,7 +69,7 @@ function validateSceneObject(value: unknown, index: number): SceneObject {
   if (!isRecord(value)) throw new SceneDocumentValidationError(`Scene object ${index + 1} must be an object.`);
   const id = requireString(value.id, `object ${index + 1} ID`);
   const name = requireString(value.name, `object ${id} name`);
-  if (name.length > 64) throw new SceneDocumentValidationError(`Object ${id} name is too long.`);
+  if (name.length > MAX_SCENE_OBJECT_NAME_LENGTH) throw new SceneDocumentValidationError(`Object ${id} name must be ${MAX_SCENE_OBJECT_NAME_LENGTH} characters or fewer.`);
   return { id, name, geometry: validateGeometry(value.geometry, id), position: validateVector(value.position, `object ${id} position`, 20, false), rotation: validateVector(value.rotation, `object ${id} rotation`, Number.POSITIVE_INFINITY, false), scale: validateVector(value.scale, `object ${id} scale`, 10, true), material: validateMaterial(value.material, id) };
 }
 
@@ -98,6 +106,9 @@ function validateVector(value: unknown, label: string, limit: number, scale: boo
 }
 
 function requireString(value: unknown, label: string): string { if (typeof value !== "string" || !value.trim()) throw new SceneDocumentValidationError(`${label} must be a non-empty string.`); return value.trim(); }
+function assertSerializedSize(value: string): void {
+  if (new TextEncoder().encode(value).byteLength > MAX_SCENE_SERIALIZED_BYTES) throw new SceneDocumentValidationError(`Scene files must be smaller than ${MAX_SCENE_SERIALIZED_BYTES / (1024 * 1024)} MB.`);
+}
 function requireNumber(value: unknown, label: string, min: number, max: number, id: string): number { if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new SceneDocumentValidationError(`Object ${id} has an invalid material ${label}.`); return value; }
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === "object" && value !== null && !Array.isArray(value); }
 function isEnum<T extends Record<string, string>>(value: unknown, enumeration: T): value is T[keyof T] { return Object.values(enumeration).includes(value as T[keyof T]); }

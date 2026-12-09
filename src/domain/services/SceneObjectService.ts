@@ -1,7 +1,8 @@
 import { createDefaultGeometryConfiguration, GeometryType } from "@/domain/entities/GeometryConfiguration";
 import { createDefaultSceneObject, type SceneObject } from "@/domain/entities/SceneObject";
+import { MAX_SCENE_OBJECT_NAME_LENGTH } from "@/domain/entities/SceneDocument";
 
-export const MAX_SCENE_OBJECT_NAME_LENGTH = 64;
+export { MAX_SCENE_OBJECT_NAME_LENGTH } from "@/domain/entities/SceneDocument";
 
 export function createSceneObjectId(objects: readonly SceneObject[]): string {
   const used = new Set(objects.map((object) => object.id));

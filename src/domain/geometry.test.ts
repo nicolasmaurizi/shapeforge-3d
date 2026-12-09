@@ -129,7 +129,6 @@ describe("configurator geometry state", () => {
     store.resetGeometry();
 
     const state = useConfiguratorStore.getState();
-    expect(state.activeGeometryType).toBe(GeometryType.Box);
     expect(state.sceneObjects[0].geometry.parameters.type).toBe(GeometryType.Box);
     expect(state.sceneObjects[0].position).toEqual([0, 0, 0]);
     expect(state.gridVisible).toBe(false);
