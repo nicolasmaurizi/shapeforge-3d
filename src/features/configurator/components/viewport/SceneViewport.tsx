@@ -41,7 +41,7 @@ export const SceneViewport = forwardRef<SceneExportHandle>(function SceneViewpor
   }, [renderer]);
 
   return (
-    <Box sx={{ position: "relative", width: "100%", height: "100%", minHeight: 520, overflow: "hidden", border: 1, borderColor: "divider", borderRadius: 2 }}>
+    <Box data-testid="scene-viewport" sx={{ position: "relative", width: "100%", height: "100%", minHeight: 520, overflow: "hidden", border: 1, borderColor: "divider", borderRadius: 2 }}>
       <Canvas
         shadows="percentage"
         dpr={[1, 2]}
