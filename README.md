@@ -22,6 +22,10 @@ flowchart LR
 
 See the [detailed architecture documentation](docs/architecture.md) for responsibilities, data flows, design principles, testing boundaries, and tradeoffs.
 
+## Future Backend Architecture
+
+A MongoDB-backed API has been designed as a possible future extension for remote scene persistence. It is a proposal only; the current application uses validated versioned scene documents and localStorage, with no backend, authentication, or cloud synchronization implemented. See the [MongoDB backend proposal](docs/backend-mongodb-proposal.md).
+
 ## Structure
 
 ```text
