@@ -55,12 +55,12 @@ export function AppShell() {
 
   return <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column", bgcolor: "background.default" }}>
     <AppBar position="static" color="transparent" elevation={0} sx={{ borderBottom: 1, borderColor: "divider" }}>
-      <Toolbar sx={{ minHeight: 68, px: { xs: 2, md: 3 } }}>
+      <Toolbar sx={{ minHeight: 68, px: { xs: 2, md: 3 }, flexWrap: "wrap", gap: 1 }}>
         <Stack direction="row" spacing={1.5} sx={{ flexGrow: 1, alignItems: "center" }}>
           <Box sx={{ width: 34, height: 34, display: "grid", placeItems: "center", bgcolor: "primary.main", borderRadius: 1.5, color: "#08111c" }}><ViewInArRoundedIcon /></Box>
           <Box><Typography variant="h6" sx={{ lineHeight: 1 }}>ShapeForge <Box component="span" sx={{ color: "primary.main" }}>3D</Box></Typography><Typography variant="caption" color="text.secondary">OBJECT CONFIGURATOR</Typography></Box>
         </Stack>
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end" }}>
           <Tooltip title={persistenceError ?? "Local scene persistence status"}><Chip label={persistenceStatus === "saving" ? "Saving…" : persistenceStatus === "saved" ? "Saved locally" : persistenceStatus === "storage-unavailable" ? "Storage unavailable" : persistenceStatus === "restore-failed" ? "Restore failed" : persistenceStatus === "save-failed" ? "Save failed" : "Restoring…"} size="small" variant="outlined" color={persistenceStatus === "saved" ? "success" : persistenceStatus === "saving" ? "primary" : "warning"} /></Tooltip>
           <Button startIcon={<SaveRoundedIcon />} onClick={(event) => setFileMenuAnchor(event.currentTarget)} color="inherit">Scene files</Button>
           <Menu anchorEl={fileMenuAnchor} open={Boolean(fileMenuAnchor)} onClose={() => setFileMenuAnchor(null)}>
@@ -75,8 +75,8 @@ export function AppShell() {
         </Stack>
       </Toolbar>
     </AppBar>
-    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "244px minmax(0, 1fr) 260px" }, flex: 1 }}>
-      <Box component="aside" sx={{ p: 2, borderRight: { md: 1 }, borderBottom: { xs: 1, md: 0 }, borderColor: "divider" }}>
+    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "244px minmax(0, 1fr) 260px" }, flex: 1, minWidth: 0 }}>
+      <Box component="aside" sx={{ p: 2, minWidth: 0, overflowX: "hidden", borderRight: { md: 1 }, borderBottom: { xs: 1, md: 0 }, borderColor: "divider" }}>
         <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 1.5 }}>Configuration</Typography>
         <SceneObjectsPanel />
         <Divider sx={{ my: 2 }} />
@@ -84,10 +84,10 @@ export function AppShell() {
         <Divider sx={{ my: 2 }} />
         {activeSection === "Geometry" ? <GeometrySelector /> : activeSection === "Dimensions" ? <GeometryDimensionsPanel /> : activeSection === "Materials" ? <MaterialConfigurationPanel /> : <ObjectTransformPanel />}
       </Box>
-      <Box component="main" sx={{ p: { xs: 2, md: 3 }, minHeight: 520, display: "grid", background: "radial-gradient(circle at center, rgba(76,157,255,0.08), transparent 50%)" }}>
+      <Box component="main" sx={{ p: { xs: 1, sm: 2, md: 3 }, minWidth: 0, minHeight: 520, display: "grid", background: "radial-gradient(circle at center, rgba(76,157,255,0.08), transparent 50%)" }}>
         <SceneViewport ref={viewportRef} />
       </Box>
-      <Box component="aside" sx={{ p: 2, borderLeft: { md: 1 }, borderTop: { xs: 1, md: 0 }, borderColor: "divider" }}>
+      <Box component="aside" sx={{ p: 2, minWidth: 0, overflowX: "hidden", borderLeft: { md: 1 }, borderTop: { xs: 1, md: 0 }, borderColor: "divider" }}>
         <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 1.5 }}>Inspector</Typography>
         <Stack spacing={1.5} sx={{ mt: 1.5 }}><Panel title="Object properties" icon={<TuneRoundedIcon fontSize="small" color="primary" />}><ObjectInspector /></Panel><Panel title="Scene information" icon={<InfoOutlinedIcon fontSize="small" color="primary" />}><Stack spacing={1}><Stack direction="row" sx={{ justifyContent: "space-between" }}><Typography variant="caption" color="text.secondary">Objects</Typography><Typography variant="caption">{objectCount}</Typography></Stack><Stack direction="row" sx={{ justifyContent: "space-between" }}><Typography variant="caption" color="text.secondary">Active</Typography><Typography variant="caption">{sceneObject?.name ?? "None"}</Typography></Stack><Stack direction="row" sx={{ justifyContent: "space-between" }}><Typography variant="caption" color="text.secondary">Status</Typography><Typography variant="caption" color="success.main">Ready</Typography></Stack></Stack></Panel><Panel title="Export" icon={<ViewInArRoundedIcon fontSize="small" color="primary" />}><Button fullWidth disabled variant="outlined">Export scene</Button></Panel></Stack>
       </Box>
