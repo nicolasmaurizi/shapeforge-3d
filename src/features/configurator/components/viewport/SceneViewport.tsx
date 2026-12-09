@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { forwardRef, useRef } from "react";
 import { Box, Paper, Stack, Typography } from "@mui/material";
 import { Canvas } from "@react-three/fiber";
 import { DEFAULT_SCENE_CONFIGURATION } from "@/domain/entities/SceneConfiguration";
@@ -8,6 +8,7 @@ import { CameraControllerHandle } from "./CameraControls";
 import { SceneContent } from "./SceneContent";
 import { ViewportToolbar } from "./ViewportToolbar";
 import { useConfiguratorStore } from "@/features/configurator/store/useConfiguratorStore";
+import { SceneExportBridge, type SceneExportHandle } from "./SceneExportBridge";
 
 function WebGLFallback() {
   return (
@@ -20,7 +21,7 @@ function WebGLFallback() {
   );
 }
 
-export function SceneViewport() {
+export const SceneViewport = forwardRef<SceneExportHandle>(function SceneViewport(_, exportRef) {
   const cameraController = useRef<CameraControllerHandle>(null);
   const camera = DEFAULT_SCENE_CONFIGURATION.camera;
   const clearSelection = useConfiguratorStore((state) => state.clearSelection);
@@ -35,9 +36,10 @@ export function SceneViewport() {
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onPointerMissed={() => clearSelection()}
       >
+        <SceneExportBridge ref={exportRef} />
         <SceneContent ref={cameraController} />
       </Canvas>
       <ViewportToolbar cameraController={cameraController} />
     </Box>
   );
-}
+});
