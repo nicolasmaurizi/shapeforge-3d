@@ -11,6 +11,9 @@ type Drafts = Partial<Record<string, string>>;
 
 const axes: TransformAxis[] = ["x", "y", "z"];
 const labels: Record<TransformAxis, string> = { x: "X", y: "Y", z: "Z" };
+const EMPTY_POSITION: [number, number, number] = [0, 0, 0];
+const EMPTY_ROTATION: [number, number, number] = [0, 0, 0];
+const EMPTY_SCALE: [number, number, number] = [1, 1, 1];
 
 function formatValue(value: number, category: TransformCategory): string {
   return category === "rotation" ? String(Number(value.toFixed(2))) : category === "scale" ? String(Number(value.toFixed(2))) : String(Number(value.toFixed(2)));
@@ -22,11 +25,14 @@ export function ObjectTransformPanel() {
   const updateObjectRotation = useConfiguratorStore((state) => state.updateObjectRotation);
   const updateObjectScale = useConfiguratorStore((state) => state.updateObjectScale);
   const resetObjectTransform = useConfiguratorStore((state) => state.resetObjectTransform);
-  const { position, rotation, scale } = sceneObject;
+  const position = sceneObject?.position ?? EMPTY_POSITION;
+  const rotation = sceneObject?.rotation ?? EMPTY_ROTATION;
+  const scale = sceneObject?.scale ?? EMPTY_SCALE;
   const [drafts, setDrafts] = useState<Drafts>({});
   const [errors, setErrors] = useState<Drafts>({});
 
   useEffect(() => {
+    if (!sceneObject) return;
     const nextDrafts: Drafts = {};
     for (const category of ["position", "rotation", "scale"] as const) {
       const values = category === "position" ? position : category === "rotation" ? rotation : scale;
@@ -34,9 +40,9 @@ export function ObjectTransformPanel() {
     }
     // Synchronize temporary drafts after gizmo, geometry, or reset updates.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setDrafts(nextDrafts);
-    setErrors({});
-  }, [position, rotation, scale]);
+    setDrafts((current) => draftsEqual(current, nextDrafts) ? current : nextDrafts);
+    setErrors((current) => Object.keys(current).length === 0 ? current : {});
+  }, [sceneObject, position, rotation, scale]);
 
   const commit = (category: TransformCategory, axis: TransformAxis, rawValue: string) => {
     const key = `${category}.${axis}`;
@@ -68,6 +74,7 @@ export function ObjectTransformPanel() {
     </Stack>
   );
 
+  if (!sceneObject) return <Typography variant="body2" color="text.secondary">Select an object to edit transforms.</Typography>;
   return (
     <Stack spacing={1.5}>
       <Stack spacing={0.25}><Typography variant="subtitle2">Object transform</Typography><Typography variant="caption" color="text.secondary">Rotation uses degrees in XYZ order. Y position is an offset from the supported ground.</Typography></Stack>
@@ -79,4 +86,10 @@ export function ObjectTransformPanel() {
       <Button size="small" variant="outlined" startIcon={<RestartAltRoundedIcon />} onClick={() => { resetObjectTransform(); setErrors({}); }}>Reset transform</Button>
     </Stack>
   );
+}
+
+function draftsEqual(left: Drafts, right: Drafts): boolean {
+  const leftKeys = Object.keys(left);
+  const rightKeys = Object.keys(right);
+  return leftKeys.length === rightKeys.length && rightKeys.every((key) => left[key] === right[key]);
 }
