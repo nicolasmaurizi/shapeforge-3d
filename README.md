@@ -45,7 +45,7 @@ npm run start          # Start production server
 
 ## Current viewport
 
-The viewport renders one configurable blue object at a time. Box, sphere, cylinder, and cone geometries are created through a typed `GeometryFactory`, aligned to the ground plane, and shown with a perspective camera, orbit rotation, damping, zoom, pan, soft shadows, a ground grid, and toolbar actions for camera reset, grid visibility, axes visibility, translate/rotate/scale mode, and local/world space. The Dimensions panel uses centralized metadata to drive synchronized sliders and numeric inputs, with domain validation for ranges, integer segments, and geometry-specific parameters. WebGL initialization has a user-friendly fallback.
+The viewport renders a selectable collection of configurable objects. Box, sphere, cylinder, and cone geometries are created through a typed `GeometryFactory`, aligned to the ground plane, and shown with a perspective camera, orbit rotation, damping, zoom, pan, soft shadows, a ground grid, and toolbar actions for camera reset, grid visibility, axes visibility, translate/rotate/scale mode, and local/world space. The Scene objects panel supports adding, selecting, renaming, duplicating, deleting, and resetting objects. The Dimensions panel uses centralized metadata to drive synchronized sliders and numeric inputs, with domain validation for ranges, integer segments, and geometry-specific parameters. WebGL initialization has a user-friendly fallback.
 
 ## Transformations
 
@@ -57,6 +57,10 @@ The Materials panel supports Matte, Metallic, Glossy, Glass, and Custom presets,
 
 Wood, metal, and stone textures are lightweight procedural `CanvasTexture` instances generated locally in `src/lib/three/createProceduralTexture.ts`. No external texture URLs or third-party image assets are used, so there are no external asset licensing obligations. Textures are color-managed as sRGB, repeated, and disposed when replaced.
 
+## Scene selection
+
+Scene objects are stored as serializable Zustand data with stable unique IDs. Only the selected object receives TransformControls and the selection outline; geometry, material, and transform panels edit that selected object. Clicking empty viewport space clears selection, while deleting the selected object chooses the next object, then the previous object, and finally leaves the scene empty when the last object is deleted. New objects use deterministic horizontal spacing and duplicates receive a small positional offset.
+
 ## Planned phases
 
 1. Add object selection and multi-object scene state.
@@ -65,4 +69,4 @@ Wood, metal, and stone textures are lightweight procedural `CanvasTexture` insta
 
 ## Limitations
 
-The current application supports one scene object with editable geometry, materials, and transformations. Multi-object selection, persistence, export, backend services, and authentication are intentionally out of scope for this phase. Gizmo changes are committed to Zustand on drag completion rather than on every pointer-move event.
+Persistence, export, backend services, and authentication remain out of scope for this phase. Gizmo changes are committed to Zustand on drag completion rather than on every pointer-move event. Browser-level visual verification was not available in this environment.
