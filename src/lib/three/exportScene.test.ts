@@ -4,6 +4,7 @@ import { createDefaultSceneObject } from "@/domain/entities/SceneObject";
 import { MaterialPreset, TexturePreset } from "@/domain/entities/MaterialConfiguration";
 import { createDefaultGeometryConfiguration, GeometryType } from "@/domain/entities/GeometryConfiguration";
 import { createExportScene } from "@/lib/three/createExportScene";
+import { SceneExportService } from "@/domain/services/SceneExportService";
 
 describe("createExportScene", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -42,5 +43,9 @@ describe("createExportScene", () => {
     expect(resources.root.children[1].scale.toArray()).toEqual([2, 1, 1]);
     resources.dispose();
     expect((resources.root.children[0] as THREE.Mesh).geometry).toBeDefined();
+  });
+
+  it("reports browser-only JSON download failures to the caller", () => {
+    expect(() => SceneExportService.downloadJson([createDefaultSceneObject()], "scene-object-1")).toThrow("only available in a browser");
   });
 });
