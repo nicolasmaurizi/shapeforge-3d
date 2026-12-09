@@ -61,6 +61,12 @@ Wood, metal, and stone textures are lightweight procedural `CanvasTexture` insta
 
 Scene objects are stored as serializable Zustand data with stable unique IDs. Only the selected object receives TransformControls and the selection outline; geometry, material, and transform panels edit that selected object. Clicking empty viewport space clears selection, while deleting the selected object chooses the next object, then the previous object, and finally leaves the scene empty when the last object is deleted. New objects use deterministic horizontal spacing and duplicates receive a small positional offset.
 
+## Persistence and scene files
+
+The editor restores the last valid scene from the namespaced `shapeforge3d.scene.v1` localStorage entry after client hydration. Saves are debounced and include objects, geometry parameters, materials, textures, transforms, and valid selection; an intentionally empty scene is preserved. Corrupt or unsupported saved data is rejected without replacing the current working scene.
+
+The Scene files menu exports and imports the versioned JSON document, exports a clean PNG of the current camera view, and exports a binary GLB containing only user objects. PNG and GLB exports omit the grid, axes, TransformControls, and selection outline. Procedural CanvasTextures are embedded when supported by the GLTF exporter; editor-only camera and control state is not exported. Import validates the complete document and replaces the scene atomically after confirmation.
+
 ## Planned phases
 
 1. Add object selection and multi-object scene state.
@@ -69,4 +75,4 @@ Scene objects are stored as serializable Zustand data with stable unique IDs. On
 
 ## Limitations
 
-Persistence, export, backend services, and authentication remain out of scope for this phase. Gizmo changes are committed to Zustand on drag completion rather than on every pointer-move event. Browser-level visual verification was not available in this environment.
+Backend services, cloud storage, authentication, undo/redo, and arbitrary GLB/GLTF model import remain out of scope. LocalStorage is subject to browser quota and privacy-mode restrictions. Gizmo changes are committed to Zustand on drag completion rather than on every pointer-move event. Browser-level visual verification was not available in this environment.
